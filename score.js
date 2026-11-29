@@ -138,9 +138,24 @@ function addMarker(t, beatSec){
   return m;
 }
 
+// 長い音（2分音符・付点2分音符・全音符や2拍以上のタイ）の押下拍数をゆるめに判定
+function calcCoveredUnits(units, holdBeats){
+  var covered = 1;
+  for(var u = 2; u <= units; u++){
+    // 2拍目以降の各拍に到達するためのしきい値（例：2拍目は1.2拍、3拍目は2.1拍、4拍目は3.0拍）
+    var req = 1.2 + (u - 2) * 0.9;
+    if(holdBeats >= req){
+      covered = u;
+    } else {
+      break;
+    }
+  }
+  return Math.min(units, covered);
+}
+
 function evaluateRhythm(notes, taps, beatSec){
   var has16 = notes.some(function(n){ return n.type==="x" || n.type==="d"; });
-  var tolBase = (has16 ? 0.18 : 0.3) * beatSec, tolLong = 0.4 * beatSec;
+  var tolBase = (has16 ? 0.18 : 0.3) * beatSec, tolLong = 0.45 * beatSec;
   var PENALTY = 5;
   var used = [], res = [], pairs = [], done = {};
   var U = 0, hitU = 0, missU = 0, usedN = 0, hitN = 0, sum = 0;
@@ -165,11 +180,11 @@ function evaluateRhythm(notes, taps, beatSec){
     sum += t.s - n.start*beatSec;
     var covered = n.units;
     if(n.units >= 2){
-      covered = Math.min(n.units, Math.max(1, Math.floor(hold + 0.5)));
+      covered = calcCoveredUnits(n.units, hold);
     } else if(n.tie){
-      if(hold < 0.5 * n.chain) warnTie = true;
+      if(hold < 0.35 * n.chain) warnTie = true;
     } else if(n.type === "q"){
-      if(hold < 0.5) warnQ = true;
+      if(hold < 0.45) warnQ = true;
     } else if(n.type === "s"){
       if(hold > 0.45) warnS = true;
     }
