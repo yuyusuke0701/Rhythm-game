@@ -1217,3 +1217,12 @@ button{font-size:clamp(20px,5.4vw,32px)}
   text-align:center;
   pointer-events:none;
 }
+
+/* ===== 章画面の余白詰め（イラスト縮小で空いたスペース対策） ===== */
+#sStoryMap{justify-content:flex-start}
+.story-map-container{flex:0 1 auto;justify-content:flex-start;gap:1.6dvh}
+.map-boss-node{flex:none;justify-content:flex-start}
+.map-boss-img-wrap{width:auto;height:auto}
+.map-boss-node img{width:auto;height:34dvh;max-width:72vw;margin:0 auto;display:block}
+.chapter-intro-img-wrap{height:auto}
+.chapter-intro-img-wrap img{width:auto;height:36dvh;max-width:76vw;margin:0 auto;display:block}
