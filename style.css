@@ -1179,3 +1179,33 @@ button{font-size:clamp(20px,5.4vw,32px)}
 .chapter-intro-subtitle{font-size:clamp(26px,7vw,40px)}
 .chapter-intro-img-wrap{width:min(72%,380px);max-height:38dvh;flex:none;margin:0 auto}
 .chapter-intro-years{font-size:clamp(23px,6vw,34px)}
+
+/* ===== START画面（こせきピアノ教室ロゴ） ===== */
+#sStart{
+  background:#ffffff;
+  justify-content:center;
+  align-items:center;
+  gap:4dvh;
+  padding:4dvh 6vw;
+}
+.start-logo{
+  width:min(72vw,420px);
+  height:auto;
+  display:block;
+  pointer-events:none;
+}
+.start-prompt{
+  width:auto;
+  padding:0;
+  background:none;
+  color:#444;
+  text-shadow:none;
+  font-size:clamp(24px,6.4vw,36px);
+  font-weight:900;
+  letter-spacing:.08em;
+  animation:startPromptPulse 1.6s ease-in-out infinite;
+}
+@keyframes startPromptPulse{
+  0%,100%{opacity:1}
+  50%{opacity:.45}
+}
