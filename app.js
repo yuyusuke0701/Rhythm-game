@@ -185,15 +185,19 @@ function setHighScore(lvlIdx, probIdx, score){
   }
 }
 
+function storyScoreKey(chapterIdx, stageNum){
+  var ch = STORY_CHAPTERS[chapterIdx];
+  return (ch ? ch.composer : chapterIdx) + "_" + stageNum;
+}
 function getStoryScore(chapterIdx, stageNum){
   if(!currentAccount) return 0;
   if(!currentAccount.storyScores) currentAccount.storyScores = {};
-  return currentAccount.storyScores[chapterIdx + "_" + stageNum] || 0;
+  return currentAccount.storyScores[storyScoreKey(chapterIdx, stageNum)] || 0;
 }
 function setStoryScore(chapterIdx, stageNum, score){
   if(!currentAccount) return;
   if(!currentAccount.storyScores) currentAccount.storyScores = {};
-  var key = chapterIdx + "_" + stageNum;
+  var key = storyScoreKey(chapterIdx, stageNum);
   if(score > (currentAccount.storyScores[key] || 0)){
     currentAccount.storyScores[key] = score;
     saveAccountsToLocal();
@@ -639,6 +643,7 @@ function openStoryChapters(){
             '<span class="chap-num-badge">' + ch.chapNum + '</span>' +
             '<span class="chap-composer-name">〜' + ch.composer + '〜</span>' +
           '</div>' +
+          '<div class="chapter-card-sub">' + ch.subtitle + '</div>' +
           '<div class="chapter-card-sub">クリア: ' + clearedCount + '/3</div>' +
         '</div>' +
         '<button class="chapter-card-btn">挑戦 →</button>' +
@@ -663,6 +668,7 @@ function playChapterIntroAndOpenMap(chapterIdx){
   var overlay = $("chapterIntroOverlay");
   var content = $("chapterIntroContent");
   var titleEl = $("chapterIntroTitle");
+  var subtitleEl = $("chapterIntroSubtitle");
   var imgEl = $("chapterIntroImg");
   var yearsEl = $("chapterIntroYears");
 
@@ -675,6 +681,7 @@ function playChapterIntroAndOpenMap(chapterIdx){
   stopAllScreenBgm();
 
   titleEl.textContent = chapter.chapNum + "　〜" + chapter.composer + "〜";
+  if(subtitleEl) subtitleEl.textContent = chapter.subtitle || "";
   yearsEl.textContent = chapter.years || "";
   content.classList.remove("shown");
   setImgSrcWithLoading(imgEl, chapter.icon);
@@ -710,6 +717,7 @@ function openStoryMap(chapterIdx, resumeBgm){
     playBgmTrack(storyBgm);
   }
   $("mapChapterTitle").textContent = chapter.title;
+  if($("mapChapterSubtitle")) $("mapChapterSubtitle").textContent = chapter.subtitle || "";
 
   var scores = [
     getStoryScore(chapterIdx, 0),
@@ -759,9 +767,7 @@ function startStoryStage(chapterIdx, stageNum){
   isStoryPlay = true;
   currentStoryStage = stageNum;
 
-  var patPool = levels[stageNum].pats;
-  var randomPat = patPool[Math.floor(Math.random() * patPool.length)];
-  curPat = randomPat;
+  curPat = STORY_CHAPTERS[chapterIdx].stages[stageNum];
   applyPatternInfo(curPat);
   notes = buildNotes(curInfo.bars);
 

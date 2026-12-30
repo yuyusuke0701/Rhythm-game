@@ -1095,3 +1095,59 @@ button.st{font-size:22px;padding:2px 0;width:44px;border-radius:12px;user-select
   background: linear-gradient(transparent, rgba(0,0,0,.48));
   pointer-events: none;
 }
+
+/* ===== 章サブタイトル ===== */
+.chapter-intro-subtitle{
+  color:#e8c87a;
+  font-size:clamp(20px,5.6vw,32px);
+  font-weight:900;
+  letter-spacing:.08em;
+  text-align:center;
+  line-height:1.35;
+  text-shadow:0 2px 14px rgba(232,200,122,.35);
+}
+.map-chapter-subtitle{
+  color:#8a6d1f;
+  font-size:clamp(18px,5vw,26px);
+  font-weight:900;
+  letter-spacing:.06em;
+  text-align:center;
+  line-height:1.3;
+}
+/* ===== ステージボタン（四角い楽譜風・大きめ） ===== */
+.map-stage-node{
+  padding:1.4dvh 2vw;
+  gap:1dvh;
+  border-radius:16px;
+}
+.stage-circle{
+  width:100%;
+  height:clamp(104px,16dvh,148px);
+  border-radius:12px;
+  color:#333;
+  border:2px solid #d8c9a3;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0, transparent 13px, rgba(90,80,60,.35) 13px, rgba(90,80,60,.35) 14px),
+    linear-gradient(180deg,#fffdf4,#fdf6e0);
+  box-shadow:0 5px 12px rgba(0,0,0,.16), inset 0 0 0 4px #fff;
+  font-size:clamp(20px,5.4vw,28px);
+  letter-spacing:.04em;
+}
+.stage-circle::before{
+  content:"♪";
+  display:block;
+  font-size:clamp(22px,6vw,32px);
+  color:#b8860b;
+  line-height:1.1;
+}
+.map-stage-node.cleared .stage-circle{
+  background:
+    repeating-linear-gradient(to bottom, transparent 0, transparent 13px, rgba(30,120,70,.35) 13px, rgba(30,120,70,.35) 14px),
+    linear-gradient(180deg,#f2fff6,#dcf5e4);
+  border-color:#34b365;
+  color:#14532d;
+}
+.stage-star-badge{
+  font-size:clamp(19px,5.2vw,26px);
+  padding:5px 16px;
+}
