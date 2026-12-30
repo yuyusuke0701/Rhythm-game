@@ -1151,3 +1151,31 @@ button.st{font-size:22px;padding:2px 0;width:44px;border-radius:12px;user-select
   font-size:clamp(19px,5.2vw,26px);
   padding:5px 16px;
 }
+
+/* ===== 文字バランス調整（イラストは約2/3、文字は大きめに） ===== */
+body{font-size:18px}
+h2{font-size:clamp(24px,6.4vw,38px)}
+button{font-size:clamp(20px,5.4vw,32px)}
+#msg{font-size:clamp(18px,5vw,28px)}
+#detail{font-size:clamp(16px,4.4vw,23px)}
+.chap-num-badge{font-size:clamp(17px,4.8vw,24px)}
+.chap-composer-name{font-size:clamp(21px,5.8vw,30px)}
+.chapter-card-sub{font-size:clamp(17px,4.8vw,24px);white-space:normal}
+.chapter-card-btn{font-size:clamp(18px,5vw,26px)}
+.player-badge{font-size:clamp(13px,3.6vw,19px)}
+.player-hint{font-size:clamp(13px,3.8vw,20px)}
+/* 章の問題選択画面 */
+#sStoryMap h2{font-size:clamp(26px,7vw,40px)}
+.map-chapter-subtitle{font-size:clamp(24px,6.4vw,36px)}
+.map-boss-node{flex:0 1 auto}
+.map-boss-img-wrap{width:min(68%,340px);height:36dvh;flex:none;margin:0 auto}
+#bossNodeLabel{font-size:clamp(21px,5.6vw,30px)}
+.map-stages-guide{font-size:clamp(17px,4.6vw,23px)}
+.stage-circle{font-size:clamp(23px,6vw,32px)}
+.stage-star-badge{font-size:clamp(21px,5.8vw,30px)}
+/* 暗い章タイトル画面 */
+.chapter-intro-content{justify-content:center;gap:2.6dvh}
+.chapter-intro-title{font-size:clamp(30px,8vw,46px)}
+.chapter-intro-subtitle{font-size:clamp(26px,7vw,40px)}
+.chapter-intro-img-wrap{width:min(72%,380px);max-height:38dvh;flex:none;margin:0 auto}
+.chapter-intro-years{font-size:clamp(23px,6vw,34px)}
