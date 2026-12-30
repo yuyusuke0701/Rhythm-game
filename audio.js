@@ -90,8 +90,16 @@ function click(t, accent){
   o.connect(g); g.connect(bus);
   o.start(t); o.stop(t + 0.08);
 }
-function metro(base, totalBeats, beatSec){
-  for(var i = 0; i < totalBeats; i++) click(base + i * beatSec, i % 4 === 0);
+function metro(base, totalBeats, beatSec, accents){
+  var acc = {};
+  if(accents) accents.forEach(function(a){ acc[Math.round(a * 2)] = true; });
+  for(var i = 0; i < totalBeats; i++){
+    click(base + i * beatSec, accents ? !!acc[i * 2] : i % 4 === 0);
+  }
+  // 6/8の2つ目の大きな拍（1.5拍目）など、整数拍でないアクセント
+  if(accents) accents.forEach(function(a){
+    if(Math.abs(a - Math.round(a)) > 1e-9) click(base + a * beatSec, true);
+  });
 }
 
 var topBgm = new Audio("Sound/BGM/ちょっと優雅なひとときを.mp3");

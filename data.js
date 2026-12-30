@@ -243,12 +243,60 @@ var levels = [
     [["q","x","x","e","q","q~"],["x","x","e","q","e","Re","d","x"]],
     [["x","x","e","d","x","Rq","q"],["d","x","x","x","x","x","x","x","e","x","d"]],
     [["e","Re","x","d","x","d","d","x"],["q","q","e","x","x","x","x","x","x"]],
-    [["e","Re","x","d","x","x","e","q"],["d","x","q","d","x","e~","e"]]]}
+    [["e","Re","x","d","x","x","e","q"],["d","x","q","d","x","e~","e"]]]},
+  {name:"あたらしいリズム", pats:[
+    {title:"サティ・3拍子 1", meter:[3,4], bpm:72, bars:[["h","q"],["q","h"]]},
+    {title:"サティ・3拍子 2", meter:[3,4], bpm:76, bars:[["q","Rq","q"],["q","q","Rq"]]},
+    {title:"サティ・3拍子 3", meter:[3,4], bpm:80, bars:[["q","q","q~"],["h","q"]]},
+    {title:"シューベルト・付点 1", meter:[4,4], bpm:88, bars:[["q.","e","q","q"],["q.","e","h"]]},
+    {title:"シューベルト・付点 2", meter:[4,4], bpm:96, bars:[["e","q.","e","q","e"],["q","q.","e","q"]]},
+    {title:"ドヴォルザーク・スキップ", meter:[4,4], bpm:84, bars:[["d","x","D"],["q","d","x","h"]]},
+    {title:"ベートーヴェン・アウフタクト 1", meter:[4,4], bpm:92, pickup:1, bars:[["q"],["q","q","q","q"],["h","h"]]},
+    {title:"ベートーヴェン・アウフタクト 2", meter:[4,4], bpm:100, pickup:1, bars:[["e","e"],["q","Rq","q","q"],["e","e","q","h"]]},
+    {title:"ベートーヴェン・アウフタクト 3", meter:[4,4], bpm:108, pickup:1, bars:[["x","x","e"],["q","q","e","e","q"],["d","x","q","h"]]},
+    {title:"ドビュッシー・6/8", meter:[6,8], bpm:72, bars:[["q.","q."],["q.","e","e","e"]]},
+    {title:"ドビュッシー・三連符", meter:[4,4], bpm:88, bars:[["t","t","t","q","q","q"],["q","t","t","t","h"]]},
+    {title:"ドビュッシー・6/8とタイ", meter:[6,8], bpm:84, bars:[["e","e","e~","e","e","e"],["q.~","e","e","e"]]},
+    {title:"ムソルグスキー・5拍子 1", meter:[5,4], bpm:92, bars:[["q","q","q","q","q"],["q","q","h","q"]]},
+    {title:"ムソルグスキー・5拍子 2", meter:[5,4], bpm:100, bars:[["q","Rq","q","q","q"],["h","Rq","q","q"]]},
+    {title:"ムソルグスキー・5拍子と6拍子", meter:[5,4], bpm:104, bars:[["q","q","q","q","q"],["q","q","q","q","h"]]}]}
 ];
 
-var LEN = {q:1, e:0.5, x:0.25, s:1, d:0.75, h:2, D:3, w:4};
-var SOUND_LEN = {q:0.9, e:0.45, x:0.22, s:0.15, d:0.68, h:1.9, D:2.9, w:3.9};
-var COUNT_WORDS = ["１","２","３","４"];
+var LEN = {q:1, e:0.5, x:0.25, s:1, d:0.75, h:2, D:3, w:4, "q.":1.5, t:1/3};
+var SOUND_LEN = {q:0.9, e:0.45, x:0.22, s:0.15, d:0.68, h:1.9, D:2.9, w:3.9, "q.":1.4, t:0.3};
+var COUNT_WORDS = ["１","２","３","４","５","６"];
+
+// 問題データの正規化。既存問題（小節の配列）は4/4・2小節として扱う。
+// 新問題は {title, meter:[分子,分母], bpm, pickup:アウフタクトの拍数, bars} の形。
+function tokenType(tok){
+  var t = tok.slice(-1) === "~" ? tok.slice(0,-1) : tok;
+  return t.charAt(0) === "R" ? t.slice(1) : t;
+}
+function getPatternInfo(pat){
+  var isObj = pat && !Array.isArray(pat);
+  var bars = isObj ? pat.bars : pat;
+  var meter = isObj && pat.meter ? pat.meter : [4,4];
+  var pickup = isObj && pat.pickup ? pat.pickup : 0;
+  var barBeats = bars.map(function(bar){
+    return bar.reduce(function(sum, tok){ return sum + LEN[tokenType(tok)]; }, 0);
+  });
+  var barStarts = [], acc = 0;
+  barBeats.forEach(function(b){ barStarts.push(acc); acc += b; });
+  var accents = [];
+  barStarts.forEach(function(st, i){
+    if(!(i === 0 && pickup > 0)) accents.push(st);
+    if(meter[0] === 6 && meter[1] === 8) accents.push(st + 1.5);
+  });
+  var countUnit = (meter[0] === 6 && meter[1] === 8) ? 1.5 : 1;
+  var countBeats = (meter[0] === 6 && meter[1] === 8) ? 2 : meter[0];
+  return {
+    bars: bars, meter: meter, pickup: pickup,
+    bpm: isObj ? (pat.bpm || null) : null,
+    title: isObj ? (pat.title || "") : "",
+    barBeats: barBeats, barStarts: barStarts, total: acc,
+    accents: accents, countUnit: countUnit, countBeats: countBeats
+  };
+}
 
 global.ICONS = ICONS;
 global.MUSIC_DATABASE = MUSIC_DATABASE;
@@ -257,4 +305,5 @@ global.levels = levels;
 global.LEN = LEN;
 global.SOUND_LEN = SOUND_LEN;
 global.COUNT_WORDS = COUNT_WORDS;
+global.getPatternInfo = getPatternInfo;
 })(window);
