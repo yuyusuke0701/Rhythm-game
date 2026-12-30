@@ -152,7 +152,16 @@ var isQuizTransitioning = false;
 var isChapterIntroRunning = false;
 
 var BPM = 90, BEAT = 60 / BPM, TOTAL = SCORE_TOTAL_BEATS;
+var userBpm = 90;
+var curInfo = null;
 function setBpm(v){ BPM = v; BEAT = 60 / v; }
+function applyPatternInfo(pat){
+  curInfo = getPatternInfo(pat);
+  TOTAL = curInfo.total;
+  setScoreInfo(curInfo);
+  setBpm(curInfo.bpm || userBpm);
+  return curInfo;
+}
 
 var notes = [], curPat = null, currentLevelIndex = 0, currentProblemIndex = 0, demoOn = true;
 var isStoryPlay = false;
@@ -287,8 +296,9 @@ function loadSelectedProblem(lvlIdx, probIdx){
   currentProblemIndex = probIdx;
   var levelObj = levels[lvlIdx];
   curPat = levelObj.pats[probIdx];
-  notes = buildNotes(curPat);
-  drawScore(notes);
+  applyPatternInfo(curPat);
+  notes = buildNotes(curInfo.bars);
+  drawScore(notes, null, null, null, curInfo);
 }
 
 function scheduleDemo(base){
@@ -311,11 +321,17 @@ function startRun(){
   $("tap").classList.add("off");
   useDemo = demoOn;
   t0 = getAudioTime() + 0.4;
-  if(useDemo){ scheduleDemo(t0); metro(t0, TOTAL, BEAT); countStart = t0 + TOTAL * BEAT + 0.6; }
+  if(useDemo){ scheduleDemo(t0); metro(t0, Math.ceil(TOTAL), BEAT, curInfo.accents); countStart = t0 + TOTAL * BEAT + 0.6; }
   else countStart = t0 + 0.3;
-  recStart = countStart + 4 * BEAT;
+  // カウントインは1小節分。アウフタクトの問題は、カウントの最後の拍が
+  // そのまま弱拍（最初の音）になるよう、録音開始を pickup 拍だけ前倒しする。
+  var countDur = curInfo.countBeats * curInfo.countUnit * BEAT;
+  recStart = countStart + countDur - curInfo.pickup * BEAT;
   recEnd = recStart + TOTAL * BEAT;
-  for(var i = 0; i < 12; i++) click(countStart + i * BEAT, i % 4 === 0);
+  for(var i = 0; i < curInfo.countBeats; i++){
+    click(countStart + i * curInfo.countUnit * BEAT, i === 0);
+  }
+  metro(recStart, Math.ceil(TOTAL), BEAT, curInfo.accents);
   state = "run";
   cancelAnimationFrame(rafId);
   tick();
@@ -337,8 +353,10 @@ function tick(){
   if(vnow < t0){ $("msg").textContent = "じゅんびしてね"; $("count").textContent = ""; }
   else if(vnow < countStart){ $("msg").textContent = useDemo ? "お手本を再生中…（よく聴いてね）" : "じゅんびしてね"; $("count").textContent = ""; }
   else if(vnow < recStart){
-    var c = Math.min(4, Math.floor((vnow - countStart) / BEAT) + 1);
-    $("msg").textContent = "つぎは あなたの番"; $("count").textContent = COUNT_WORDS[c - 1];
+    var c = Math.min(curInfo.countBeats,
+      Math.floor((vnow - countStart) / (curInfo.countUnit * BEAT)) + 1);
+    $("msg").textContent = curInfo.pickup > 0 ? "カウントのさいごの拍から入るよ" : "つぎは あなたの番";
+    $("count").textContent = COUNT_WORDS[c - 1];
   } else if(vnow < recEnd){ $("msg").textContent = "たたこう！"; $("count").textContent = ""; }
   else { finish(); return; }
   rafId = requestAnimationFrame(tick);
@@ -442,7 +460,7 @@ function judge(){
     $("nextBtn").textContent = "つぎのもんだい";
   }
 
-  drawScore(notes, outcome.res, outcome.extras, taps);
+  drawScore(notes, outcome.res, outcome.extras, taps, curInfo);
 }
 
 var tapBtn = $("tap");
@@ -532,14 +550,14 @@ if($("demoBtn")){
   $("demoBtn").addEventListener("click", function(){
     if(!guard()) return; ensureAudio(); stopAll();
     var b = getAudioTime() + 0.15;
-    scheduleDemo(b); metro(b, TOTAL, BEAT);
+    scheduleDemo(b); metro(b, Math.ceil(TOTAL), BEAT, curInfo.accents);
   });
 }
 if($("mineBtn")){
   $("mineBtn").addEventListener("click", function(){
     if(!guard()) return; ensureAudio(); stopAll();
     var b = getAudioTime() + 0.15;
-    metro(b, TOTAL, BEAT);
+    metro(b, Math.ceil(TOTAL), BEAT, curInfo.accents);
     taps.forEach(function(t){ piano(b + t.s, Math.min(Math.max(t.d, 0.05), 2)); });
   });
 }
@@ -736,7 +754,8 @@ function startStoryStage(chapterIdx, stageNum){
   var patPool = levels[stageNum].pats;
   var randomPat = patPool[Math.floor(Math.random() * patPool.length)];
   curPat = randomPat;
-  notes = buildNotes(curPat);
+  applyPatternInfo(curPat);
+  notes = buildNotes(curInfo.bars);
 
   show("sGame");
   startCal();
@@ -861,7 +880,8 @@ function renderProblemList(lvlIdx){
   var pats = levels[lvlIdx].pats;
 
   pats.forEach(function(pat, idx){
-    var notesTmp = buildNotes(pat);
+    var infoTmp = getPatternInfo(pat);
+    var notesTmp = buildNotes(infoTmp.bars);
     var hiScore = getHighScore(lvlIdx, idx);
 
     var card = document.createElement("div");
@@ -872,7 +892,7 @@ function renderProblemList(lvlIdx){
 
     var titleWrap = document.createElement("div");
     titleWrap.className = "prac-problem-title";
-    titleWrap.innerHTML = '<span>No.' + (idx + 1) + '</span><span class="prac-problem-score">最高: ' + hiScore + '点</span>';
+    titleWrap.innerHTML = '<span>No.' + (idx + 1) + (infoTmp.title ? ' ' + infoTmp.title : '') + '</span><span class="prac-problem-score">最高: ' + hiScore + '点</span>';
     topRow.appendChild(titleWrap);
 
     var playBtn = document.createElement("button");
@@ -894,7 +914,7 @@ function renderProblemList(lvlIdx){
     svgWrap.className = "prac-problem-score-box";
     var miniSvg = document.createElementNS(SVG_NS, "svg");
     miniSvg.setAttribute("viewBox", "0 0 800 172");
-    drawScoreToSvg(miniSvg, notesTmp);
+    drawScoreToSvg(miniSvg, notesTmp, null, null, null, infoTmp);
     svgWrap.appendChild(miniSvg);
     card.appendChild(svgWrap);
 
@@ -1087,10 +1107,10 @@ setAudioVolumes(volMetro, volTap);
 if(saved.o != null) timingOfs = saved.o;
 if(saved.th != null) themeIdx = saved.th;
 try{ document.body.setAttribute("data-theme", String(themeIdx + 1)); }catch(e){}
-if(saved.b) setBpm(saved.b);
+if(saved.b){ userBpm = saved.b; setBpm(saved.b); }
 
 function saveSet(){
-  try{ localStorage.setItem("rhythmSettings", JSON.stringify({m:volMetro, t:volTap, b:BPM, o:timingOfs, th:themeIdx})); }catch(e){}
+  try{ localStorage.setItem("rhythmSettings", JSON.stringify({m:volMetro, t:volTap, b:userBpm, o:timingOfs, th:themeIdx})); }catch(e){}
 }
 function setTheme(i){
   themeIdx = i;
@@ -1125,10 +1145,10 @@ if($("ofsS")) $("ofsS").addEventListener("input", function(){
 
 if($("bpmSel")){
   [60,75,90,105,120].forEach(function(v){
-    var o = document.createElement("option"); o.value = v; o.textContent = v; if(v === BPM) o.selected = true;
+    var o = document.createElement("option"); o.value = v; o.textContent = v; if(v === userBpm) o.selected = true;
     $("bpmSel").appendChild(o);
   });
-  $("bpmSel").addEventListener("change", function(){ setBpm(parseInt(this.value, 10)); saveSet(); });
+  $("bpmSel").addEventListener("change", function(){ userBpm = parseInt(this.value, 10); setBpm(userBpm); saveSet(); });
 }
 
 if($("goPrac")){
