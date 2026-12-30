@@ -262,6 +262,73 @@ var levels = [
     {title:"ムソルグスキー・5拍子と6拍子", meter:[5,4], bpm:104, bars:[["q","q","q","q","q"],["q","q","q","q","h"]]}]}
 ];
 
+
+// ストーリーモードの章コンセプト。易しい順に章を並べ替え、
+// 各章3ステージにコンセプトに合った問題（既存24問＋新15問）を割り当てる。
+function existPat(levelIdx, patIdx, bpm){
+  return {bars: levels[levelIdx].pats[patIdx], meter:[4,4], bpm:bpm};
+}
+function newPat(patIdx){ return levels[3].pats[patIdx]; }
+var CHAPTER_PLAN = [
+  {composer:"ヴォルフガング・アマデウス・モーツァルト", concept:"4拍子をそろえよう",
+   subtitle:"きらきら星の4拍子をそろえよ",
+   stages:[existPat(0,0,84), existPat(1,6,92), existPat(1,13,100)]},
+  {composer:"エリック・サティ", concept:"3拍子を覚えよう",
+   subtitle:"ジムノペディの3拍子にゆられよ",
+   stages:[newPat(0), newPat(1), newPat(2)]},
+  {composer:"テクラ・バダチェフスカ", concept:"休符を待とう",
+   subtitle:"乙女の祈りの休符を待て",
+   stages:[existPat(0,1,84), existPat(1,2,92), existPat(1,8,100)]},
+  {composer:"フランツ・シューベルト", concept:"付点リズムに慣れよう",
+   subtitle:"楽興の時の付点リズムを跳ねよ",
+   stages:[newPat(3), newPat(4), existPat(2,5,104)]},
+  {composer:"ロベルト・シューマン", concept:"タイでつなごう",
+   subtitle:"トロイメライのタイで歌え",
+   stages:[existPat(0,2,80), existPat(1,3,88), existPat(2,13,96)]},
+  {composer:"アントニン・ドヴォルザーク", concept:"スキップするリズム",
+   subtitle:"ユーモレスクのスキップを刻め",
+   stages:[newPat(5), existPat(2,6,92), existPat(2,7,100)]},
+  {composer:"フェリックス・メンデルスゾーン", concept:"8分音符を流そう",
+   subtitle:"春の歌の8分音符を流せ",
+   stages:[existPat(1,1,96), existPat(1,7,104), existPat(1,0,112)]},
+  {composer:"ルートヴィヒ・ヴァン・ベートーヴェン", concept:"アウフタクトから入ろう",
+   subtitle:"エリーゼのアウフタクトを極めよ",
+   stages:[newPat(6), newPat(7), newPat(8)]},
+  {composer:"クロード・ドビュッシー", concept:"3つに分けるリズム",
+   subtitle:"月の光の6/8と三連符に漂え",
+   stages:[newPat(9), newPat(10), newPat(11)]},
+  {composer:"ヨハネス・ブラームス", concept:"シンコペーション",
+   subtitle:"ハンガリー舞曲のシンコペーションを鳴らせ",
+   stages:[existPat(1,10,100), existPat(1,14,108), existPat(2,12,116)]},
+  {composer:"モデスト・ムソルグスキー", concept:"5拍子に挑戦",
+   subtitle:"展覧会の絵の5拍子を歩め",
+   stages:[newPat(12), newPat(13), newPat(14)]},
+  {composer:"フレデリック・ショパン", concept:"16分音符の波",
+   subtitle:"幻想即興曲の16分音符を駆けよ",
+   stages:[existPat(2,0,96), existPat(2,2,104), existPat(2,17,112)]},
+  {composer:"フランツ・リスト", concept:"速いテンポとくり返し",
+   subtitle:"ラ・カンパネラの高速くり返しを制せ",
+   stages:[existPat(0,3,104), existPat(1,11,116), existPat(2,16,124)]}
+];
+STORY_CHAPTERS = CHAPTER_PLAN.map(function(plan, idx){
+  var meta = COMPOSER_META_MAP[plan.composer] || {};
+  return {
+    id: idx,
+    chapNum: "第" + (idx + 1) + "章",
+    composer: plan.composer,
+    concept: plan.concept,
+    subtitle: plan.subtitle,
+    stages: plan.stages,
+    years: meta.years || "",
+    prompt: meta.prompt || ("「わし（" + plan.composer + "）の曲を当ててみたまえ！」"),
+    correctMsg: meta.correctMsg || "正解！よく聴いているね！",
+    wrongMsg: meta.wrongMsg || "不正解…！もう一度よく聴いてみよう！",
+    title: "第" + (idx + 1) + "章 〜" + plan.composer + "〜",
+    icon: composersMap[plan.composer].icon,
+    tracks: composersMap[plan.composer].tracks
+  };
+});
+
 var LEN = {q:1, e:0.5, x:0.25, s:1, d:0.75, h:2, D:3, w:4, "q.":1.5, t:1/3};
 var SOUND_LEN = {q:0.9, e:0.45, x:0.22, s:0.15, d:0.68, h:1.9, D:2.9, w:3.9, "q.":1.4, t:0.3};
 var COUNT_WORDS = ["１","２","３","４","５","６"];
