@@ -321,17 +321,25 @@ function startRun(){
   $("tap").classList.add("off");
   useDemo = demoOn;
   t0 = getAudioTime() + 0.4;
-  if(useDemo){ scheduleDemo(t0); metro(t0, Math.ceil(TOTAL), BEAT, curInfo.accents); countStart = t0 + TOTAL * BEAT + 0.6; }
+  if(useDemo){ scheduleDemo(t0); metroPattern(t0, curInfo, BEAT); countStart = t0 + TOTAL * BEAT + 0.6; }
   else countStart = t0 + 0.3;
   // カウントインは1小節分。アウフタクトの問題は、カウントの最後の拍が
   // そのまま弱拍（最初の音）になるよう、録音開始を pickup 拍だけ前倒しする。
   var countDur = curInfo.countBeats * curInfo.countUnit * BEAT;
   recStart = countStart + countDur - curInfo.pickup * BEAT;
   recEnd = recStart + TOTAL * BEAT;
-  for(var i = 0; i < curInfo.countBeats; i++){
-    click(countStart + i * curInfo.countUnit * BEAT, i === 0);
+  if(curInfo.meter[0] === 6 && curInfo.meter[1] === 8){
+    // 6/8のカウントインもピッツカッツ（強・弱・弱・中・弱・弱）
+    [2,0,0,1,0,0].forEach(function(level, i){
+      click(countStart + i * 0.5 * BEAT, level);
+    });
+  } else {
+    for(var i = 0; i < curInfo.countBeats; i++){
+      var ct = countStart + i * curInfo.countUnit * BEAT;
+      if(ct < recStart - 1e-9) click(ct, i === 0 ? 2 : 0);
+    }
   }
-  metro(recStart, Math.ceil(TOTAL), BEAT, curInfo.accents);
+  metroPattern(recStart, curInfo, BEAT);
   state = "run";
   cancelAnimationFrame(rafId);
   tick();
@@ -550,14 +558,14 @@ if($("demoBtn")){
   $("demoBtn").addEventListener("click", function(){
     if(!guard()) return; ensureAudio(); stopAll();
     var b = getAudioTime() + 0.15;
-    scheduleDemo(b); metro(b, Math.ceil(TOTAL), BEAT, curInfo.accents);
+    scheduleDemo(b); metroPattern(b, curInfo, BEAT);
   });
 }
 if($("mineBtn")){
   $("mineBtn").addEventListener("click", function(){
     if(!guard()) return; ensureAudio(); stopAll();
     var b = getAudioTime() + 0.15;
-    metro(b, Math.ceil(TOTAL), BEAT, curInfo.accents);
+    metroPattern(b, curInfo, BEAT);
     taps.forEach(function(t){ piano(b + t.s, Math.min(Math.max(t.d, 0.05), 2)); });
   });
 }
