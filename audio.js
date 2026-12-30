@@ -80,10 +80,12 @@ function voice(t){
 }
 function piano(t, holdSec){ voice(t)(t + holdSec); }
 function click(t, accent){
+  // accent: 2=強拍, 1=中拍, 0=弱拍（true/falseも可）
+  var level = accent === true ? 2 : (accent === false ? 0 : (accent || 0));
   var o = ctx.createOscillator(), g = ctx.createGain();
   o.type = "square";
-  o.frequency.value = accent ? 1600 : 1000;
-  var v = (accent ? 0.55 : 0.4) * (volMetro/50);
+  o.frequency.value = [1000, 1300, 1600][level];
+  var v = [0.32, 0.45, 0.55][level] * (volMetro/50);
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(v, t + 0.002);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
@@ -94,12 +96,28 @@ function metro(base, totalBeats, beatSec, accents){
   var acc = {};
   if(accents) accents.forEach(function(a){ acc[Math.round(a * 2)] = true; });
   for(var i = 0; i < totalBeats; i++){
-    click(base + i * beatSec, accents ? !!acc[i * 2] : i % 4 === 0);
+    click(base + i * beatSec, accents ? (acc[i * 2] ? 2 : 0) : (i % 4 === 0 ? 2 : 0));
   }
-  // 6/8の2つ目の大きな拍（1.5拍目）など、整数拍でないアクセント
-  if(accents) accents.forEach(function(a){
-    if(Math.abs(a - Math.round(a)) > 1e-9) click(base + a * beatSec, true);
-  });
+}
+// 問題の拍子に合わせたメトロノームの位置と強さ（2=強拍,1=中拍,0=弱拍）
+// 6/8は8分音符ごとに鳴らし、1拍目=強拍、4拍目=中拍、他=弱拍（ピッツカッツ）
+function metroLevels(info){
+  var out = [];
+  if(info.meter[0] === 6 && info.meter[1] === 8){
+    for(var p = 0; p < info.total - 1e-9; p += 0.5){
+      var inBar = Math.round((p % 3) * 2) / 2;
+      out.push({pos:p, level: inBar === 0 ? 2 : (inBar === 1.5 ? 1 : 0)});
+    }
+  } else {
+    for(var q = 0; q < info.total - 1e-9; q += 1){
+      var isBarHead = info.barStarts.indexOf(q) >= 0 && !(q === 0 && info.pickup > 0);
+      out.push({pos:q, level: isBarHead ? 2 : 0});
+    }
+  }
+  return out;
+}
+function metroPattern(base, info, beatSec){
+  metroLevels(info).forEach(function(m){ click(base + m.pos * beatSec, m.level); });
 }
 
 var topBgm = new Audio("Sound/BGM/ちょっと優雅なひとときを.mp3");
@@ -182,6 +200,8 @@ global.resumeAudio = resumeAudio;
 global.piano = piano;
 global.click = click;
 global.metro = metro;
+global.metroLevels = metroLevels;
+global.metroPattern = metroPattern;
 global.playTestBuzzer = playTestBuzzer;
 global.playBgmTrack = playBgmTrack;
 global.stopAllScreenBgm = stopAllScreenBgm;
