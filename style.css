@@ -1279,3 +1279,12 @@ html,body{overflow-x:hidden}
 .stage-circle{width:clamp(96px,26vw,140px);height:clamp(76px,11dvh,104px);flex:none;font-size:clamp(22px,5.8vw,30px)}
 .stage-score{flex:1 1 auto;min-width:0;height:clamp(64px,10dvh,96px);background:#fff;border-radius:10px}
 .map-stage-node .stage-star-badge{flex:none}
+
+/* 章画面のバランス：隙間をなくし、ステージ表示を1行に */
+.story-map-container{justify-content:flex-start;gap:2dvh}
+.map-boss-node img{height:26dvh;max-width:62vw}
+.map-stages-section{gap:1.4dvh}
+.map-stages-row{gap:1.6dvh}
+.map-stage-node{padding:1.6dvh 3vw}
+.stage-circle{width:clamp(104px,29vw,150px);height:clamp(84px,12.5dvh,116px);font-size:clamp(20px,5.4vw,28px);white-space:nowrap}
+.stage-score{height:clamp(76px,12dvh,112px)}
