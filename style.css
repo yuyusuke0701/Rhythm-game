@@ -1254,3 +1254,21 @@ html,body{overflow-x:hidden}
 #sCharSelect .account-card span{font-size:clamp(20px,5.5vw,26px)}
 #sCharSelect .del-acc-btn{font-size:14px!important;padding:9px 14px!important}
 #sCharSelect #toNewCharBtn{padding:2.2dvh 4vw;font-size:clamp(18px,5vw,24px)}
+
+/* 章選択カード：縦幅3/4（文字の大きさはそのまま） */
+.chapter-card{min-height:15.4dvh;padding:0.9dvh 3vw}
+.chapter-card-img-wrap{width:clamp(84px,23vw,114px);height:clamp(84px,23vw,114px)}
+.chapter-card-body{gap:0.5dvh}
+/* 章画面：イラストの赤枠2/3、文字とステージを大きく */
+.map-boss-node{flex:none;justify-content:flex-start;gap:1dvh;padding:1.2dvh 3vw}
+.map-boss-img-wrap{width:auto;height:auto;flex:none;margin:0 auto}
+.map-boss-node img{width:auto;height:23dvh;max-width:56vw;margin:0 auto;display:block}
+#sStoryMap h2{font-size:clamp(19px,5.2vw,34px)}
+.map-chapter-subtitle{font-size:clamp(23px,6.2vw,38px)}
+#bossNodeLabel{font-size:clamp(23px,6vw,34px)}
+.map-stages-guide{font-size:clamp(19px,5.2vw,27px)}
+.map-stage-node{padding:1.8dvh 2vw;gap:1.4dvh}
+.stage-circle{height:clamp(132px,21dvh,196px);font-size:clamp(27px,7vw,38px)}
+.stage-circle::before{font-size:clamp(28px,7.4vw,40px)}
+.stage-star-badge{font-size:clamp(24px,6.6vw,34px);padding:7px 20px}
+.story-map-container{gap:1.8dvh}
