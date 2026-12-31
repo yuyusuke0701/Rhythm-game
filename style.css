@@ -1244,3 +1244,13 @@ button{font-size:clamp(20px,5.4vw,32px)}
 html,body{overflow-x:hidden}
 #sStoryMap h2{font-size:clamp(16px,4.1vw,30px)}
 .chapter-intro-title{font-size:clamp(17px,4.3vw,34px)}
+
+/* プレイヤー選択：スマホで見やすく上寄せ・大きめに */
+#sCharSelect{justify-content:flex-start;padding-top:9dvh;gap:2dvh}
+#sCharSelect h2{font-size:clamp(26px,7vw,38px);margin:0}
+#sCharSelect #accountList{max-height:none;flex:0 1 auto;gap:14px}
+#sCharSelect .account-card{padding:2dvh 4.5vw;border-radius:20px}
+#sCharSelect .account-card img{width:64px!important;height:64px!important}
+#sCharSelect .account-card span{font-size:clamp(20px,5.5vw,26px)}
+#sCharSelect .del-acc-btn{font-size:14px!important;padding:9px 14px!important}
+#sCharSelect #toNewCharBtn{padding:2.2dvh 4vw;font-size:clamp(18px,5vw,24px)}
