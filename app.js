@@ -725,6 +725,11 @@ function openStoryMap(chapterIdx, resumeBgm){
     getStoryScore(chapterIdx, 2)
   ];
 
+  chapter.stages.forEach(function(pat, idx){
+    var infoTmp = getPatternInfo(pat);
+    drawScoreToSvg($("stageScore" + idx), buildNotes(infoTmp.bars), null, null, null, infoTmp);
+  });
+
   scores.forEach(function(sc, idx){
     var badgeNum = $("starScore" + idx);
     if(badgeNum) badgeNum.textContent = sc;
