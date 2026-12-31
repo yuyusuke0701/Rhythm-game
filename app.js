@@ -821,7 +821,7 @@ function startComposerQuiz(chapterIdx){
   var listEl = $("quizOptionsList");
 
   var correctTrack = chapter.tracks[Math.floor(Math.random() * chapter.tracks.length)];
-  var wrongTracks = MUSIC_DATABASE.filter(function(t){ return t.file !== correctTrack.file; });
+  var wrongTracks = MUSIC_DATABASE.filter(function(t){ return t.composer !== correctTrack.composer; });
   wrongTracks.sort(function(){ return Math.random() - 0.5; });
   var options = [
     { track: correctTrack, isCorrect: true },
