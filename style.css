@@ -1288,3 +1288,9 @@ html,body{overflow-x:hidden}
 .map-stage-node{padding:1.6dvh 3vw}
 .stage-circle{width:clamp(104px,29vw,150px);height:clamp(84px,12.5dvh,116px);font-size:clamp(20px,5.4vw,28px);white-space:nowrap}
 .stage-score{height:clamp(76px,12dvh,112px)}
+
+/* 章画面：ステージ1〜3→ボスバトルの順、見出しと譜面の行を分ける */
+.map-stage-node{flex-direction:column;align-items:stretch;gap:0.8dvh;padding:1.4dvh 3.5vw}
+.stage-head{font-size:clamp(24px,6.4vw,34px);font-weight:900;color:#333;text-align:left;white-space:nowrap}
+.stage-body{display:flex;align-items:center;gap:3vw}
+.stage-score{height:clamp(88px,14dvh,128px)}
