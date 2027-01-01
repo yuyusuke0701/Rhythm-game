@@ -1294,3 +1294,8 @@ html,body{overflow-x:hidden}
 .stage-head{font-size:clamp(24px,6.4vw,34px);font-weight:900;color:#333;text-align:left;white-space:nowrap}
 .stage-body{display:flex;align-items:center;gap:3vw}
 .stage-score{height:clamp(88px,14dvh,128px)}
+
+/* 作曲家イラストが枠からはみ出さないよう、枠の高さを固定して中に収める */
+.map-boss-node{overflow:hidden}
+.map-boss-img-wrap{height:27dvh;width:min(64vw,340px);flex:none;margin:0 auto;overflow:hidden}
+.map-boss-node img{width:100%;height:100%;max-width:100%;object-fit:contain;padding:0;display:block}
