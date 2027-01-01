@@ -1306,3 +1306,15 @@ html,body{overflow-x:hidden}
 .map-boss-node{flex:none;width:100%}
 .map-boss-img-wrap{height:25dvh;width:calc(25dvh * 0.72);max-width:60vw;background:transparent;border-radius:0}
 .map-boss-node img{width:100%;height:100%;object-fit:cover}
+
+/* トップ画面：プレイヤーアイコンを大きくし、メニューのサブタイトルも大きく */
+#sTop{justify-content:flex-start;overflow-y:auto;gap:2dvh;padding-top:2.5dvh}
+.top-player-display{gap:4vw;padding:2dvh 4vw !important;min-height:0}
+.top-player-display .img-load-frame{width:min(42vw,190px) !important;height:min(42vw,190px) !important;border-radius:24px}
+.top-player-info{gap:1dvh}
+.player-badge{font-size:clamp(14px,3.8vw,20px);line-height:1.35;white-space:normal}
+#topPlayerNameTxt{font-size:clamp(30px,8vw,44px) !important}
+.player-hint{font-size:clamp(15px,4vw,21px);line-height:1.45}
+.top-player-arrow{display:none}
+.menu-sub{font-size:clamp(18px,4.8vw,27px)}
+.big.menu-btn{min-height:12.5dvh}
